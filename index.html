@@ -1,0 +1,2991 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Библиотека базовых программ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Светлая тема (по умолчанию) */
+            --primary-bg: #f8fafc;
+            --secondary-bg: #ffffff;
+            --text-color: #1e293b;
+            --text-secondary: #64748b;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --header-gradient: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            --card-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            --card-shadow-hover: 0 15px 35px rgba(0, 0, 0, 0.12);
+            --border-color: #e2e8f0;
+            --code-bg: #f1f5f9;
+            --modal-overlay: rgba(0, 0, 0, 0.7);
+        }
+        
+        .dark-theme {
+            /* Темная тема */
+            --primary-bg: #0f172a;
+            --secondary-bg: #1e293b;
+            --text-color: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --accent-color: #60a5fa;
+            --accent-hover: #3b82f6;
+            --success-color: #34d399;
+            --warning-color: #fbbf24;
+            --danger-color: #f87171;
+            --header-gradient: linear-gradient(135deg, #1e293b, #0f172a);
+            --card-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            --card-shadow-hover: 0 15px 35px rgba(0, 0, 0, 0.4);
+            --border-color: #334155;
+            --code-bg: #1a2332;
+            --modal-overlay: rgba(0, 0, 0, 0.85);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        body {
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: var(--header-gradient);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(255,255,255,0.1) 100%);
+            animation: shimmer 8s infinite linear;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            animation: fadeInDown 0.8s ease;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            color: white;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            z-index: 2;
+        }
+        
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(30deg);
+        }
+        
+        nav {
+            background-color: var(--secondary-bg);
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .dark-theme nav {
+            background-color: rgba(30, 41, 59, 0.9);
+        }
+        
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .nav-btn {
+            background-color: var(--primary-bg);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-color);
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .nav-btn:hover {
+            background-color: var(--accent-color);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.2);
+        }
+        
+        .nav-btn.active {
+            background-color: var(--accent-color);
+            color: white;
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+        }
+        
+        main {
+            padding: 2rem 0;
+        }
+        
+        .category {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .category.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .category-header {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .category-header h2 {
+            font-size: 2rem;
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .category-header h2::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: var(--accent-color);
+            border-radius: 3px;
+        }
+        
+        .category-header p {
+            color: var(--text-secondary);
+            margin-top: 1.5rem;
+        }
+        
+        .programs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+        
+        .program-card {
+            background-color: var(--secondary-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+            animation: cardAppear 0.5s ease both;
+            animation-delay: calc(var(--card-index) * 0.1s);
+        }
+        
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        
+        .program-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--card-shadow-hover);
+        }
+        
+        .program-card-header {
+            padding: 18px;
+            background-color: var(--accent-color);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .program-card-header h3 {
+            font-size: 1.2rem;
+        }
+        
+        .program-card-body {
+            padding: 18px;
+        }
+        
+        .program-card-body p {
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+        
+        .program-card-footer {
+            padding: 15px 18px;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+        }
+        
+        .btn-outline:hover {
+            background-color: var(--accent-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #0da271;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #d97706;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 158, 11, 0.3);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+        }
+        
+        .code-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--modal-overlay);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .modal-content {
+            background-color: var(--secondary-bg);
+            width: 85%;
+            max-width: 900px;
+            border-radius: 12px;
+            overflow: hidden;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            transform: scale(0.9);
+            animation: modalAppear 0.3s ease 0.1s forwards;
+        }
+        
+        @keyframes modalAppear {
+            to {
+                transform: scale(1);
+            }
+        }
+        
+        .modal-header {
+            padding: 18px 24px;
+            background-color: var(--accent-color);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            font-size: 1.5rem;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.3s ease;
+        }
+        
+        .close-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+        
+        pre {
+            background-color: var(--code-bg);
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            line-height: 1.5;
+            font-size: 0.95rem;
+            border: 1px solid var(--border-color);
+        }
+        
+        code {
+            color: var(--text-color);
+        }
+        
+        .modal-footer {
+            padding: 18px 24px;
+            background-color: var(--primary-bg);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        footer {
+            background-color: var(--secondary-bg);
+            color: var(--text-color);
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .language-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            background-color: rgba(255, 255, 255, 0.2);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .user-badge {
+            background-color: var(--success-color);
+        }
+        
+        .add-program-form {
+            background-color: var(--secondary-bg);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 30px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+        
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--border-color);
+        }
+        
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .program-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+        
+        @media (max-width: 768px) {
+            .programs-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-btn {
+                width: 90%;
+                justify-content: center;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .theme-toggle {
+                width: 45px;
+                height: 45px;
+                font-size: 1.3rem;
+                top: 15px;
+                right: 15px;
+            }
+            
+            .modal-content {
+                width: 95%;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .program-actions {
+                flex-direction: column;
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            .program-card-footer {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .add-program-form {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body class="light-theme">
+    <header>
+        <button class="theme-toggle" id="themeToggle">
+            <i class="fas fa-moon"></i>
+        </button>
+        <div class="container header-content">
+            <h1>Библиотека базовых программ</h1>
+            <p>Коллекция простых программ на различных языках программирования</p>
+        </div>
+    </header>
+    
+    <nav>
+        <div class="container nav-container">
+            <button class="nav-btn active" data-category="python">
+                <i class="fab fa-python"></i>
+                <span>Python</span>
+            </button>
+            <button class="nav-btn" data-category="javascript">
+                <i class="fab fa-js"></i>
+                <span>JavaScript</span>
+            </button>
+            <button class="nav-btn" data-category="java">
+                <i class="fab fa-java"></i>
+                <span>Java</span>
+            </button>
+            <button class="nav-btn" data-category="cpp">
+                <i class="fas fa-copyright"></i>
+                <span>C++</span>
+            </button>
+            <button class="nav-btn" data-category="csharp">
+                <i class="fas fa-copyright"></i>
+                <span>C#</span>
+            </button>
+            <button class="nav-btn" data-category="my-programs">
+                <i class="fas fa-user-plus"></i>
+                <span>Мои программы</span>
+            </button>
+        </div>
+    </nav>
+    
+    <main class="container">
+        <!-- Python Category -->
+        <div class="category active" id="python">
+            <div class="category-header">
+                <h2>Программы на Python</h2>
+                <p>Простые и полезные программы на Python для начинающих</p>
+            </div>
+            
+            <div class="programs-grid">
+                <div class="program-card" style="--card-index: 0">
+                    <div class="program-card-header">
+                        <h3>Калькулятор</h3>
+                        <span class="language-badge">Python</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Простой калькулятор с базовыми арифметическими операциями, реализованный на Python с использованием функций.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="python-calc">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="python-calc">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="program-card" style="--card-index: 1">
+                    <div class="program-card-header">
+                        <h3>Угадай число</h3>
+                        <span class="language-badge">Python</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Игра, в которой компьютер загадывает число, а пользователь пытается его угадать за ограниченное число попыток.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="python-guess">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="python-guess">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="program-card" style="--card-index: 2">
+                    <div class="program-card-header">
+                        <h3>Список задач</h3>
+                        <span class="language-badge">Python</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Консольное приложение для управления списком задач с возможностью добавления, удаления и просмотра задач.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="python-todo">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="python-todo">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="program-card" style="--card-index: 3">
+                    <div class="program-card-header">
+                        <h3>Конвертер валют</h3>
+                        <span class="language-badge">Python</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Программа для конвертации валют с использованием фиксированных курсов обмена.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="python-currency">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="python-currency">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="program-card" style="--card-index: 4">
+                    <div class="program-card-header">
+                        <h3>Проверка палиндрома</h3>
+                        <span class="language-badge">Python</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Программа для проверки, является ли введенная строка палиндромом (читается одинаково в обе стороны).</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="python-palindrome">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="python-palindrome">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="program-card" style="--card-index: 5">
+                    <div class="program-card-header">
+                        <h3>Генератор паролей</h3>
+                        <span class="language-badge">Python</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Генератор случайных паролей с настройкой длины и типов символов (буквы, цифры, специальные символы).</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="python-password">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="python-password">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- JavaScript Category -->
+        <div class="category" id="javascript">
+            <div class="category-header">
+                <h2>Программы на JavaScript</h2>
+                <p>Примеры программ на JavaScript для веб-разработки</p>
+            </div>
+            
+            <div class="programs-grid">
+                <div class="program-card" style="--card-index: 0">
+                    <div class="program-card-header">
+                        <h3>Таймер обратного отсчета</h3>
+                        <span class="language-badge">JavaScript</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Таймер обратного отсчета, который показывает оставшееся время до заданной даты или события.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="js-timer">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="js-timer">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="program-card" style="--card-index: 1">
+                    <div class="program-card-header">
+                        <h3>Валидация формы</h3>
+                        <span class="language-badge">JavaScript</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Скрипт для проверки корректности ввода данных в HTML-форму перед отправкой на сервер.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="js-form">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="js-form">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="program-card" style="--card-index: 2">
+                    <div class="program-card-header">
+                        <h3>Слайдер изображений</h3>
+                        <span class="language-badge">JavaScript</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Простой слайдер изображений с автоматической прокруткой и ручным управлением.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="js-slider">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="js-slider">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="program-card" style="--card-index: 3">
+                    <div class="program-card-header">
+                        <h3>Todo List</h3>
+                        <span class="language-badge">JavaScript</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Интерактивный список задач с возможностью добавления, удаления и отметки выполненных задач.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="js-todolist">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="js-todolist">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="program-card" style="--card-index: 4">
+                    <div class="program-card-header">
+                        <h3>Калькулятор</h3>
+                        <span class="language-badge">JavaScript</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Интерактивный калькулятор с базовыми арифметическими операциями, реализованный на чистом JavaScript.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="js-calc">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="js-calc">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Java Category -->
+        <div class="category" id="java">
+            <div class="category-header">
+                <h2>Программы на Java</h2>
+                <p>Базовые программы на Java для изучения основ языка</p>
+            </div>
+            
+            <div class="programs-grid">
+                <div class="program-card" style="--card-index: 0">
+                    <div class="program-card-header">
+                        <h3>Hello World</h3>
+                        <span class="language-badge">Java</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Классическая программа "Hello World" на Java, которая выводит приветствие в консоль.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="java-hello">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="java-hello">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="program-card" style="--card-index: 1">
+                    <div class="program-card-header">
+                        <h3>Калькулятор</h3>
+                        <span class="language-badge">Java</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Простой калькулятор с графическим интерфейсом, реализованный на Java с использованием Swing.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="java-calc">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="java-calc">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="program-card" style="--card-index: 2">
+                    <div class="program-card-header">
+                        <h3>Управление банковским счетом</h3>
+                        <span class="language-badge">Java</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Программа для управления банковским счетом с возможностью пополнения, снятия и проверки баланса.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="java-bank">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="java-bank">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="program-card" style="--card-index: 3">
+                    <div class="program-card-header">
+                        <h3>Сортировка массива</h3>
+                        <span class="language-badge">Java</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Программа для сортировки массива чисел различными алгоритмами (пузырьковая, быстрая сортировка).</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="java-sort">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="java-sort">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- C++ Category -->
+        <div class="category" id="cpp">
+            <div class="category-header">
+                <h2>Программы на C++</h2>
+                <p>Примеры программ на C++ для начинающих разработчиков</p>
+            </div>
+            
+            <div class="programs-grid">
+                <div class="program-card" style="--card-index: 0">
+                    <div class="program-card-header">
+                        <h3>Hello World</h3>
+                        <span class="language-badge">C++</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Базовая программа "Hello World" на C++, которая демонстрирует основные конструкции языка.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="cpp-hello">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="cpp-hello">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="program-card" style="--card-index: 1">
+                    <div class="program-card-header">
+                        <h3>Калькулятор</h3>
+                        <span class="language-badge">C++</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Консольный калькулятор на C++ с поддержкой основных арифметических операций.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="cpp-calc">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="cpp-calc">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="program-card" style="--card-index: 2">
+                    <div class="program-card-header">
+                        <h3>Игра "Угадай число"</h3>
+                        <span class="language-badge">C++</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Простая консольная игра, где компьютер загадывает число, а пользователь пытается его угадать.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="cpp-guess">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="cpp-guess">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="program-card" style="--card-index: 3">
+                    <div class="program-card-header">
+                        <h3>Работа с файлами</h3>
+                        <span class="language-badge">C++</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Программа для чтения и записи данных в текстовый файл с обработкой ошибок.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="cpp-files">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="cpp-files">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- C# Category -->
+        <div class="category" id="csharp">
+            <div class="category-header">
+                <h2>Программы на C#</h2>
+                <p>Простые программы на C# для изучения платформы .NET</p>
+            </div>
+            
+            <div class="programs-grid">
+                <div class="program-card" style="--card-index: 0">
+                    <div class="program-card-header">
+                        <h3>Hello World</h3>
+                        <span class="language-badge">C#</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Базовая программа "Hello World" на C#, демонстрирующая основы синтаксиса языка.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="cs-hello">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="cs-hello">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="program-card" style="--card-index: 1">
+                    <div class="program-card-header">
+                        <h3>Простой редактор текста</h3>
+                        <span class="language-badge">C#</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Простой текстовый редактор с базовыми функциями, созданный на C# с использованием Windows Forms.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="cs-editor">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="cs-editor">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="program-card" style="--card-index: 2">
+                    <div class="program-card-header">
+                        <h3>Калькулятор</h3>
+                        <span class="language-badge">C#</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Графический калькулятор на C# с использованием Windows Forms и обработкой событий.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="cs-calc">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="cs-calc">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="program-card" style="--card-index: 3">
+                    <div class="program-card-header">
+                        <h3>База данных студентов</h3>
+                        <span class="language-badge">C#</span>
+                    </div>
+                    <div class="program-card-body">
+                        <p>Простая система управления базой данных студентов с возможностью добавления, удаления и поиска.</p>
+                    </div>
+                    <div class="program-card-footer">
+                        <button class="btn btn-outline view-code" data-program="cs-database">
+                            <i class="fas fa-code"></i>
+                            <span>Просмотреть код</span>
+                        </button>
+                        <button class="btn btn-primary download-code" data-program="cs-database">
+                            <i class="fas fa-download"></i>
+                            <span>Скачать</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Мои программы -->
+        <div class="category" id="my-programs">
+            <div class="category-header">
+                <h2>Мои программы</h2>
+                <p>Добавляйте, редактируйте и управляйте своими программами</p>
+            </div>
+            
+            <div class="add-program-form">
+                <h3 style="margin-bottom: 20px; color: var(--accent-color);">Добавить новую программу</h3>
+                <form id="addProgramForm">
+                    <div class="form-group">
+                        <label for="programName">Название программы</label>
+                        <input type="text" id="programName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="programLanguage">Язык программирования</label>
+                        <select id="programLanguage" required>
+                            <option value="">Выберите язык</option>
+                            <option value="python">Python</option>
+                            <option value="javascript">JavaScript</option>
+                            <option value="java">Java</option>
+                            <option value="cpp">C++</option>
+                            <option value="csharp">C#</option>
+                            <option value="other">Другой</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="programDescription">Описание программы</label>
+                        <textarea id="programDescription" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="programCode">Код программы</label>
+                        <textarea id="programCode" required placeholder="Введите код вашей программы..."></textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-warning" id="clearForm">
+                            <i class="fas fa-eraser"></i>
+                            <span>Очистить форму</span>
+                        </button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Добавить программу</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <div id="userProgramsContainer">
+                <!-- Пользовательские программы будут добавляться здесь динамически -->
+                <div class="empty-state" id="emptyState">
+                    <i class="fas fa-file-code"></i>
+                    <h3>У вас пока нет своих программ</h3>
+                    <p>Добавьте свою первую программу, используя форму выше</p>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Модальное окно для просмотра кода -->
+    <div class="code-modal" id="codeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Название программы</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <pre><code id="codeContent">// Код программы будет здесь</code></pre>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" id="copyCode">
+                    <i class="far fa-copy"></i>
+                    <span>Копировать код</span>
+                </button>
+                <button class="btn btn-primary" id="closeModal">
+                    <i class="fas fa-times"></i>
+                    <span>Закрыть</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <p>Библиотека базовых программ &copy; 2023</p>
+                <p>Все программы представлены в учебных целях</p>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                    <i class="fas fa-palette"></i> Текущая тема: <span id="currentTheme">Светлая</span>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Данные с кодом программ
+        const programCodes = {
+            'python-calc': `# Простой калькулятор на Python
+def add(x, y):
+    return x + y
+
+def subtract(x, y):
+    return x - y
+
+def multiply(x, y):
+    return x * y
+
+def divide(x, y):
+    if y == 0:
+        return "Ошибка! Деление на ноль."
+    return x / y
+
+print("Выберите операцию:")
+print("1. Сложение")
+print("2. Вычитание")
+print("3. Умножение")
+print("4. Деление")
+
+choice = input("Введите номер операции (1/2/3/4): ")
+
+num1 = float(input("Введите первое число: "))
+num2 = float(input("Введите второе число: "))
+
+if choice == '1':
+    print(f"{num1} + {num2} = {add(num1, num2)}")
+elif choice == '2':
+    print(f"{num1} - {num2} = {subtract(num1, num2)}")
+elif choice == '3':
+    print(f"{num1} * {num2} = {multiply(num1, num2)}")
+elif choice == '4':
+    print(f"{num1} / {num2} = {divide(num1, num2)}")
+else:
+    print("Неверный ввод")`,
+            
+            'python-guess': `# Игра "Угадай число"
+import random
+
+def guess_number():
+    number = random.randint(1, 100)
+    attempts = 0
+    max_attempts = 7
+    
+    print("Я загадал число от 1 до 100. Попробуй угадать!")
+    print(f"У тебя есть {max_attempts} попыток.")
+    
+    while attempts < max_attempts:
+        try:
+            guess = int(input("Введи свою догадку: "))
+        except ValueError:
+            print("Пожалуйста, введи число!")
+            continue
+            
+        attempts += 1
+        
+        if guess < number:
+            print("Загаданное число больше.")
+        elif guess > number:
+            print("Загаданное число меньше.")
+        else:
+            print(f"Поздравляю! Ты угадал число за {attempts} попыток.")
+            return
+    
+    print(f"К сожалению, попытки закончились. Загаданное число было: {number}")
+
+if __name__ == "__main__":
+    guess_number()`,
+            
+            'python-todo': `# Простой список задач
+tasks = []
+
+def show_tasks():
+    if not tasks:
+        print("Список задач пуст.")
+    else:
+        print("Твои задачи:")
+        for i, task in enumerate(tasks, 1):
+            print(f"{i}. {task}")
+
+def add_task():
+    task = input("Введите новую задачу: ")
+    tasks.append(task)
+    print("Задача добавлена!")
+
+def remove_task():
+    show_tasks()
+    if tasks:
+        try:
+            index = int(input("Введите номер задачи для удаления: ")) - 1
+            if 0 <= index < len(tasks):
+                removed = tasks.pop(index)
+                print(f"Задача '{removed}' удалена!")
+            else:
+                print("Неверный номер задачи.")
+        except ValueError:
+            print("Пожалуйста, введите число!")
+
+def main():
+    while True:
+        print("\\n--- Менеджера задач ---")
+        print("1. Показать задачи")
+        print("2. Добавить задачу")
+        print("3. Удалить задачу")
+        print("4. Выйти")
+        
+        choice = input("Выберите действие (1-4): ")
+        
+        if choice == '1':
+            show_tasks()
+        elif choice == '2':
+            add_task()
+        elif choice == '3':
+            remove_task()
+        elif choice == '4':
+            print("До свидания!")
+            break
+        else:
+            print("Неверный выбор. Попробуйте снова.")
+
+if __name__ == "__main__":
+    main()`,
+            
+            'python-currency': `# Конвертер валют
+def currency_converter():
+    # Курсы валют (условные)
+    rates = {
+        'USD': 1.0,
+        'EUR': 0.85,
+        'GBP': 0.73,
+        'JPY': 110.0,
+        'RUB': 75.0
+    }
+    
+    print("Доступные валюты:")
+    for currency in rates:
+        print(f"- {currency}")
+    
+    from_currency = input("Из какой валюты конвертировать? ").upper()
+    to_currency = input("В какую валюту конвертировать? ").upper()
+    
+    if from_currency not in rates or to_currency not in rates:
+        print("Ошибка: неподдерживаемая валюта!")
+        return
+    
+    amount = float(input(f"Введите количество {from_currency}: "))
+    
+    # Конвертация через USD как базовую валюту
+    amount_in_usd = amount / rates[from_currency]
+    converted_amount = amount_in_usd * rates[to_currency]
+    
+    print(f"{amount} {from_currency} = {converted_amount:.2f} {to_currency}")
+
+if __name__ == "__main__":
+    currency_converter()`,
+            
+            'python-palindrome': `# Проверка палиндрома
+def is_palindrome(text):
+    # Убираем пробелы и приводим к нижнему регистру
+    cleaned_text = ''.join(char.lower() for char in text if char.isalnum())
+    
+    # Проверяем, является ли строка палиндромом
+    return cleaned_text == cleaned_text[::-1]
+
+def main():
+    print("Проверка строки на палиндром")
+    print("=" * 30)
+    
+    while True:
+        user_input = input("\\nВведите строку (или 'выход' для завершения): ")
+        
+        if user_input.lower() == 'выход':
+            print("Программа завершена.")
+            break
+        
+        if is_palindrome(user_input):
+            print(f"Строка '{user_input}' является палиндромом!")
+        else:
+            print(f"Строка '{user_input}' не является палиндромом.")
+
+if __name__ == "__main__":
+    main()`,
+            
+            'python-password': `# Генератор паролей
+import random
+import string
+
+def generate_password(length=12, use_digits=True, use_special=True):
+    characters = string.ascii_letters
+    
+    if use_digits:
+        characters += string.digits
+    
+    if use_special:
+        characters += string.punctuation
+    
+    if len(characters) == 0:
+        return "Не выбрано ни одного типа символов!"
+    
+    password = ''.join(random.choice(characters) for _ in range(length))
+    return password
+
+def main():
+    print("Генератор безопасных паролей")
+    print("=" * 30)
+    
+    try:
+        length = int(input("Длина пароля (рекомендуется 12+): "))
+        
+        if length < 4:
+            print("Пароль должен быть не менее 4 символов!")
+            return
+        
+        use_digits = input("Использовать цифры? (да/нет): ").lower() == 'да'
+        use_special = input("Использовать специальные символы? (да/нет): ").lower() == 'да'
+        
+        password = generate_password(length, use_digits, use_special)
+        
+        print(f"\\nСгенерированный пароль: {password}")
+        print(f"Длина пароля: {len(password)} символов")
+        
+        # Оценка сложности пароля
+        complexity = "Слабый"
+        if length >= 8 and use_digits and use_special:
+            complexity = "Очень сильный"
+        elif length >= 8 and (use_digits or use_special):
+            complexity = "Сильный"
+        elif length >= 8:
+            complexity = "Средний"
+        
+        print(f"Сложность пароля: {complexity}")
+        
+    except ValueError:
+        print("Ошибка: введите корректное число!")
+
+if __name__ == "__main__":
+    main()`,
+            
+            'js-timer': `// Таймер обратного отсчета на JavaScript
+function startTimer(duration, display) {
+    let timer = duration, hours, minutes, seconds;
+    setInterval(function () {
+        hours = parseInt(timer / 3600, 10);
+        minutes = parseInt((timer % 3600) / 60, 10);
+        seconds = parseInt(timer % 60, 10);
+        
+        hours = hours < 10 ? "0" + hours : hours;
+        minutes = minutes < 10 ? "0" + minutes : minutes;
+        seconds = seconds < 10 ? "0" + seconds : seconds;
+        
+        display.textContent = hours + ":" + minutes + ":" + seconds;
+        
+        if (--timer < 0) {
+            timer = duration;
+        }
+    }, 1000);
+}
+
+window.onload = function () {
+    const fiveMinutes = 60 * 5;
+    const display = document.querySelector('#timer');
+    startTimer(fiveMinutes, display);
+};`,
+            
+            'js-form': `// Валидация формы на JavaScript
+function validateForm() {
+    const name = document.forms["myForm"]["name"].value;
+    const email = document.forms["myForm"]["email"].value;
+    const phone = document.forms["myForm"]["phone"].value;
+    
+    if (name == "") {
+        alert("Пожалуйста, введите ваше имя");
+        return false;
+    }
+    
+    if (email == "") {
+        alert("Пожалуйста, введите ваш email");
+        return false;
+    } else if (!validateEmail(email)) {
+        alert("Пожалуйста, введите корректный email");
+        return false;
+    }
+    
+    if (phone != "" && !validatePhone(phone)) {
+        alert("Пожалуйста, введите корректный номер телефона");
+        return false;
+    }
+    
+    return true;
+}
+
+function validateEmail(email) {
+    const re = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+    return re.test(email);
+}
+
+function validatePhone(phone) {
+    const re = /^[\\+]?[0-9\\-\\(\\)\\s]{10,}$/;
+    return re.test(phone);
+}`,
+            
+            'js-slider': `// Простой слайдер изображений
+let currentSlide = 0;
+const slides = document.querySelectorAll('.slide');
+const totalSlides = slides.length;
+
+function showSlide(n) {
+    slides.forEach(slide => {
+        slide.style.display = 'none';
+    });
+    
+    currentSlide = (n + totalSlides) % totalSlides;
+    slides[currentSlide].style.display = 'block';
+}
+
+function nextSlide() {
+    showSlide(currentSlide + 1);
+}
+
+function prevSlide() {
+    showSlide(currentSlide - 1);
+}
+
+// Автоматическое переключение слайдов
+setInterval(nextSlide, 5000);
+
+// Инициализация
+document.addEventListener('DOMContentLoaded', () => {
+    showSlide(0);
+    
+    // Добавление кнопок управления
+    const nextBtn = document.createElement('button');
+    nextBtn.textContent = '>';
+    nextBtn.addEventListener('click', nextSlide);
+    
+    const prevBtn = document.createElement('button');
+    prevBtn.textContent = '<';
+    prevBtn.addEventListener('click', prevSlide);
+    
+    document.querySelector('.slider-container').appendChild(prevBtn);
+    document.querySelector('.slider-container').appendChild(nextBtn);
+});`,
+            
+            'js-todolist': `// Простой Todo List
+class TodoList {
+    constructor() {
+        this.tasks = JSON.parse(localStorage.getItem('todoTasks')) || [];
+        this.init();
+    }
+    
+    init() {
+        this.render();
+        this.setupEventListeners();
+    }
+    
+    render() {
+        const taskList = document.getElementById('taskList');
+        taskList.innerHTML = '';
+        
+        this.tasks.forEach((task, index) => {
+            const taskItem = document.createElement('li');
+            taskItem.className = 'task-item';
+            taskItem.innerHTML = \`
+                <input type="checkbox" \${task.completed ? 'checked' : ''}>
+                <span class="\${task.completed ? 'completed' : ''}">\${task.text}</span>
+                <button class="delete-btn" data-index="\${index}">Удалить</button>
+            \`;
+            taskList.appendChild(taskItem);
+        });
+    }
+    
+    setupEventListeners() {
+        document.getElementById('addTaskBtn').addEventListener('click', () => {
+            const input = document.getElementById('taskInput');
+            const text = input.value.trim();
+            
+            if (text) {
+                this.addTask(text);
+                input.value = '';
+            }
+        });
+        
+        document.getElementById('taskList').addEventListener('click', (e) => {
+            if (e.target.type === 'checkbox') {
+                const index = e.target.closest('.task-item').querySelector('.delete-btn').dataset.index;
+                this.toggleTask(index);
+            }
+            
+            if (e.target.classList.contains('delete-btn')) {
+                const index = e.target.dataset.index;
+                this.deleteTask(index);
+            }
+        });
+    }
+    
+    addTask(text) {
+        this.tasks.push({ text, completed: false });
+        this.save();
+        this.render();
+    }
+    
+    toggleTask(index) {
+        this.tasks[index].completed = !this.tasks[index].completed;
+        this.save();
+        this.render();
+    }
+    
+    deleteTask(index) {
+        this.tasks.splice(index, 1);
+        this.save();
+        this.render();
+    }
+    
+    save() {
+        localStorage.setItem('todoTasks', JSON.stringify(this.tasks));
+    }
+}
+
+// Инициализация при загрузке страницы
+document.addEventListener('DOMContentLoaded', () => {
+    new TodoList();
+});`,
+            
+            'js-calc': `// Калькулятор на JavaScript
+class Calculator {
+    constructor() {
+        this.display = document.getElementById('display');
+        this.currentInput = '0';
+        this.previousInput = '';
+        this.operation = null;
+        this.shouldResetScreen = false;
+        this.init();
+    }
+    
+    init() {
+        this.updateDisplay();
+        this.setupEventListeners();
+    }
+    
+    setupEventListeners() {
+        document.querySelectorAll('.number').forEach(button => {
+            button.addEventListener('click', () => this.appendNumber(button.textContent));
+        });
+        
+        document.querySelectorAll('.operator').forEach(button => {
+            button.addEventListener('click', () => this.setOperation(button.textContent));
+        });
+        
+        document.getElementById('equals').addEventListener('click', () => this.calculate());
+        document.getElementById('clear').addEventListener('click', () => this.clear());
+        document.getElementById('decimal').addEventListener('click', () => this.appendDecimal());
+        document.getElementById('backspace').addEventListener('click', () => this.backspace());
+    }
+    
+    appendNumber(number) {
+        if (this.currentInput === '0' || this.shouldResetScreen) {
+            this.currentInput = number;
+            this.shouldResetScreen = false;
+        } else {
+            this.currentInput += number;
+        }
+        this.updateDisplay();
+    }
+    
+    appendDecimal() {
+        if (this.shouldResetScreen) {
+            this.currentInput = '0.';
+            this.shouldResetScreen = false;
+        } else if (!this.currentInput.includes('.')) {
+            this.currentInput += '.';
+        }
+        this.updateDisplay();
+    }
+    
+    setOperation(op) {
+        if (this.operation !== null) this.calculate();
+        this.previousInput = this.currentInput;
+        this.operation = op;
+        this.shouldResetScreen = true;
+    }
+    
+    calculate() {
+        let computation;
+        const prev = parseFloat(this.previousInput);
+        const current = parseFloat(this.currentInput);
+        
+        if (isNaN(prev) || isNaN(current)) return;
+        
+        switch (this.operation) {
+            case '+':
+                computation = prev + current;
+                break;
+            case '-':
+                computation = prev - current;
+                break;
+            case '*':
+                computation = prev * current;
+                break;
+            case '/':
+                computation = prev / current;
+                break;
+            default:
+                return;
+        }
+        
+        this.currentInput = computation.toString();
+        this.operation = null;
+        this.previousInput = '';
+        this.updateDisplay();
+    }
+    
+    clear() {
+        this.currentInput = '0';
+        this.previousInput = '';
+        this.operation = null;
+        this.updateDisplay();
+    }
+    
+    backspace() {
+        if (this.currentInput.length > 1) {
+            this.currentInput = this.currentInput.slice(0, -1);
+        } else {
+            this.currentInput = '0';
+        }
+        this.updateDisplay();
+    }
+    
+    updateDisplay() {
+        this.display.value = this.currentInput;
+    }
+}
+
+// Инициализация калькулятора
+document.addEventListener('DOMContentLoaded', () => {
+    new Calculator();
+});`,
+            
+            'java-hello': `// Классическая программа Hello World на Java
+public class HelloWorld {
+    public static void main(String[] args) {
+        System.out.println("Hello, World!");
+    }
+}`,
+            
+            'java-calc': `// Простой калькулятор на Java с использованием Swing
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+public class SimpleCalculator {
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Калькулятор");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(300, 400);
+        
+        JPanel panel = new JPanel();
+        panel.setLayout(new GridLayout(4, 4, 5, 5));
+        
+        JTextField display = new JTextField();
+        display.setEditable(false);
+        frame.add(display, BorderLayout.NORTH);
+        
+        String[] buttons = {
+            "7", "8", "9", "/",
+            "4", "5", "6", "*",
+            "1", "2", "3", "-",
+            "0", ".", "=", "+"
+        };
+        
+        for (String text : buttons) {
+            JButton button = new JButton(text);
+            panel.add(button);
+        }
+        
+        frame.add(panel);
+        frame.setVisible(true);
+    }
+}`,
+            
+            'java-bank': `// Управление банковским счетом
+import java.util.Scanner;
+
+class BankAccount {
+    private String accountNumber;
+    private String accountHolder;
+    private double balance;
+    
+    public BankAccount(String accountNumber, String accountHolder, double initialBalance) {
+        this.accountNumber = accountNumber;
+        this.accountHolder = accountHolder;
+        this.balance = initialBalance;
+    }
+    
+    public void deposit(double amount) {
+        if (amount > 0) {
+            balance += amount;
+            System.out.println("Успешно пополнено: " + amount);
+        } else {
+            System.out.println("Неверная сумма для пополнения!");
+        }
+    }
+    
+    public void withdraw(double amount) {
+        if (amount > 0 && amount <= balance) {
+            balance -= amount;
+            System.out.println("Успешно снято: " + amount);
+        } else {
+            System.out.println("Недостаточно средств или неверная сумма!");
+        }
+    }
+    
+    public void checkBalance() {
+        System.out.println("Текущий баланс: " + balance);
+    }
+    
+    public void displayAccountInfo() {
+        System.out.println("\\n=== Информация о счете ===");
+        System.out.println("Владелец: " + accountHolder);
+        System.out.println("Номер счета: " + accountNumber);
+        System.out.println("Баланс: " + balance);
+    }
+}
+
+public class BankManagement {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        
+        System.out.print("Введите номер счета: ");
+        String accNumber = scanner.nextLine();
+        
+        System.out.print("Введите имя владельца: ");
+        String holder = scanner.nextLine();
+        
+        System.out.print("Введите начальный баланс: ");
+        double initialBalance = scanner.nextDouble();
+        
+        BankAccount account = new BankAccount(accNumber, holder, initialBalance);
+        
+        boolean running = true;
+        
+        while (running) {
+            System.out.println("\\n=== Банковская система ===");
+            System.out.println("1. Показать информацию о счете");
+            System.out.println("2. Пополнить счет");
+            System.out.println("3. Снять деньги");
+            System.out.println("4. Проверить баланс");
+            System.out.println("5. Выйти");
+            
+            System.out.print("Выберите действие: ");
+            int choice = scanner.nextInt();
+            
+            switch (choice) {
+                case 1:
+                    account.displayAccountInfo();
+                    break;
+                case 2:
+                    System.out.print("Введите сумму для пополнения: ");
+                    double depositAmount = scanner.nextDouble();
+                    account.deposit(depositAmount);
+                    break;
+                case 3:
+                    System.out.print("Введите сумму для снятия: ");
+                    double withdrawAmount = scanner.nextDouble();
+                    account.withdraw(withdrawAmount);
+                    break;
+                case 4:
+                    account.checkBalance();
+                    break;
+                case 5:
+                    running = false;
+                    System.out.println("Спасибо за использование нашей системы!");
+                    break;
+                default:
+                    System.out.println("Неверный выбор!");
+            }
+        }
+        
+        scanner.close();
+    }
+}`,
+            
+            'java-sort': `// Сортировка массива различными методами
+import java.util.Arrays;
+import java.util.Random;
+
+public class ArraySorter {
+    
+    // Пузырьковая сортировка
+    public static void bubbleSort(int[] arr) {
+        int n = arr.length;
+        for (int i = 0; i < n - 1; i++) {
+            for (int j = 0; j < n - i - 1; j++) {
+                if (arr[j] > arr[j + 1]) {
+                    // Меняем местами arr[j] и arr[j+1]
+                    int temp = arr[j];
+                    arr[j] = arr[j + 1];
+                    arr[j + 1] = temp;
+                }
+            }
+        }
+    }
+    
+    // Быстрая сортировка
+    public static void quickSort(int[] arr, int low, int high) {
+        if (low < high) {
+            int pi = partition(arr, low, high);
+            
+            quickSort(arr, low, pi - 1);
+            quickSort(arr, pi + 1, high);
+        }
+    }
+    
+    private static int partition(int[] arr, int low, int high) {
+        int pivot = arr[high];
+        int i = (low - 1);
+        
+        for (int j = low; j < high; j++) {
+            if (arr[j] <= pivot) {
+                i++;
+                
+                int temp = arr[i];
+                arr[i] = arr[j];
+                arr[j] = temp;
+            }
+        }
+        
+        int temp = arr[i + 1];
+        arr[i + 1] = arr[high];
+        arr[high] = temp;
+        
+        return i + 1;
+    }
+    
+    // Сортировка выбором
+    public static void selectionSort(int[] arr) {
+        int n = arr.length;
+        
+        for (int i = 0; i < n - 1; i++) {
+            int minIdx = i;
+            for (int j = i + 1; j < n; j++) {
+                if (arr[j] < arr[minIdx]) {
+                    minIdx = j;
+                }
+            }
+            
+            int temp = arr[minIdx];
+            arr[minIdx] = arr[i];
+            arr[i] = temp;
+        }
+    }
+    
+    public static void main(String[] args) {
+        Random random = new Random();
+        int[] originalArray = new int[20];
+        
+        System.out.println("Исходный массив:");
+        for (int i = 0; i < originalArray.length; i++) {
+            originalArray[i] = random.nextInt(100);
+            System.out.print(originalArray[i] + " ");
+        }
+        System.out.println();
+        
+        // Тестируем разные методы сортировки
+        int[] bubbleArray = originalArray.clone();
+        bubbleSort(bubbleArray);
+        System.out.println("\\nПосле пузырьковой сортировки:");
+        System.out.println(Arrays.toString(bubbleArray));
+        
+        int[] quickArray = originalArray.clone();
+        quickSort(quickArray, 0, quickArray.length - 1);
+        System.out.println("\\nПосле быстрой сортировки:");
+        System.out.println(Arrays.toString(quickArray));
+        
+        int[] selectionArray = originalArray.clone();
+        selectionSort(selectionArray);
+        System.out.println("\\nПосле сортировки выбором:");
+        System.out.println(Arrays.toString(selectionArray));
+    }
+}`,
+            
+            'cpp-hello': `// Программа Hello World на C++
+#include <iostream>
+
+int main() {
+    std::cout << "Hello, World!" << std::endl;
+    return 0;
+}`,
+            
+            'cpp-calc': `// Простой калькулятор на C++
+#include <iostream>
+using namespace std;
+
+int main() {
+    char op;
+    double num1, num2;
+    
+    cout << "Введите оператор (+, -, *, /): ";
+    cin >> op;
+    
+    cout << "Введите два числа: ";
+    cin >> num1 >> num2;
+    
+    switch(op) {
+        case '+':
+            cout << num1 << " + " << num2 << " = " << num1 + num2;
+            break;
+        case '-':
+            cout << num1 << " - " << num2 << " = " << num1 - num2;
+            break;
+        case '*':
+            cout << num1 << " * " << num2 << " = " << num1 * num2;
+            break;
+        case '/':
+            if (num2 != 0)
+                cout << num1 << " / " << num2 << " = " << num1 / num2;
+            else
+                cout << "Ошибка! Деление на ноль.";
+            break;
+        default:
+            cout << "Ошибка! Неверный оператор.";
+    }
+    
+    return 0;
+}`,
+            
+            'cpp-guess': `// Игра "Угадай число" на C++
+#include <iostream>
+#include <cstdlib>
+#include <ctime>
+
+using namespace std;
+
+int main() {
+    srand(time(0)); // Инициализация генератора случайных чисел
+    
+    int secretNumber = rand() % 100 + 1; // Число от 1 до 100
+    int guess;
+    int attempts = 0;
+    int maxAttempts = 7;
+    
+    cout << "Добро пожаловать в игру 'Угадай число'!" << endl;
+    cout << "Я загадал число от 1 до 100." << endl;
+    cout << "У вас есть " << maxAttempts << " попыток, чтобы угадать его." << endl;
+    
+    while (attempts < maxAttempts) {
+        cout << "\\nПопытка " << attempts + 1 << " из " << maxAttempts << endl;
+        cout << "Введите вашу догадку: ";
+        cin >> guess;
+        
+        attempts++;
+        
+        if (guess < secretNumber) {
+            cout << "Загаданное число больше." << endl;
+        } else if (guess > secretNumber) {
+            cout << "Загаданное число меньше." << endl;
+        } else {
+            cout << "Поздравляю! Вы угадали число за " << attempts << " попыток!" << endl;
+            return 0;
+        }
+    }
+    
+    cout << "\\nК сожалению, вы не угадали. Загаданное число было: " << secretNumber << endl;
+    
+    return 0;
+}`,
+            
+            'cpp-files': `// Работа с файлами в C++
+#include <iostream>
+#include <fstream>
+#include <string>
+
+using namespace std;
+
+int main() {
+    string filename;
+    string content;
+    
+    cout << "Введите имя файла для записи: ";
+    cin >> filename;
+    
+    // Запись в файл
+    ofstream outFile(filename);
+    
+    if (!outFile) {
+        cerr << "Ошибка открытия файла для записи!" << endl;
+        return 1;
+    }
+    
+    cout << "Введите текст для записи в файл (для завершения введите 'END' на новой строке):" << endl;
+    cin.ignore(); // Очистка буфера
+    
+    while (true) {
+        getline(cin, content);
+        if (content == "END") {
+            break;
+        }
+        outFile << content << endl;
+    }
+    
+    outFile.close();
+    cout << "\\nТекст успешно записан в файл!" << endl;
+    
+    // Чтение из файла
+    ifstream inFile(filename);
+    
+    if (!inFile) {
+        cerr << "Ошибка открытия файла для чтения!" << endl;
+        return 1;
+    }
+    
+    cout << "\\nСодержимое файла:" << endl;
+    cout << "==================" << endl;
+    
+    while (getline(inFile, content)) {
+        cout << content << endl;
+    }
+    
+    inFile.close();
+    
+    return 0;
+}`,
+            
+            'cs-hello': `// Программа Hello World на C#
+using System;
+
+class HelloWorld
+{
+    static void Main()
+    {
+        Console.WriteLine("Hello, World!");
+    }
+}`,
+            
+            'cs-editor': `// Простой текстовый редактор на C# с Windows Forms
+using System;
+using System.Windows.Forms;
+using System.IO;
+
+namespace SimpleTextEditor
+{
+    public partial class Form1 : Form
+    {
+        public Form1()
+        {
+            InitializeComponent();
+        }
+        
+        private void newToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            richTextBox1.Clear();
+        }
+        
+        private void openToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog open = new OpenFileDialog();
+            if (open.ShowDialog() == DialogResult.OK)
+            {
+                richTextBox1.Text = File.ReadAllText(open.FileName);
+            }
+        }
+        
+        private void saveToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            SaveFileDialog save = new SaveFileDialog();
+            save.Filter = "Text File|*.txt";
+            if (save.ShowDialog() == DialogResult.OK)
+            {
+                File.WriteAllText(save.FileName, richTextBox1.Text);
+            }
+        }
+        
+        private void exitToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            Application.Exit();
+        }
+    }
+}`,
+            
+            'cs-calc': `// Калькулятор на C# с Windows Forms
+using System;
+using System.Windows.Forms;
+
+namespace CalculatorApp
+{
+    public partial class CalculatorForm : Form
+    {
+        private double currentValue = 0;
+        private string currentOperation = "";
+        private bool newOperation = true;
+        
+        public CalculatorForm()
+        {
+            InitializeComponent();
+        }
+        
+        private void NumberButton_Click(object sender, EventArgs e)
+        {
+            Button button = (Button)sender;
+            
+            if (newOperation)
+            {
+                displayTextBox.Text = "";
+                newOperation = false;
+            }
+            
+            displayTextBox.Text += button.Text;
+        }
+        
+        private void OperationButton_Click(object sender, EventArgs e)
+        {
+            Button button = (Button)sender;
+            
+            if (!newOperation)
+            {
+                Calculate();
+                newOperation = true;
+            }
+            
+            currentOperation = button.Text;
+            currentValue = double.Parse(displayTextBox.Text);
+        }
+        
+        private void EqualsButton_Click(object sender, EventArgs e)
+        {
+            Calculate();
+            newOperation = true;
+        }
+        
+        private void Calculate()
+        {
+            double secondValue = double.Parse(displayTextBox.Text);
+            double result = 0;
+            
+            switch (currentOperation)
+            {
+                case "+":
+                    result = currentValue + secondValue;
+                    break;
+                case "-":
+                    result = currentValue - secondValue;
+                    break;
+                case "*":
+                    result = currentValue * secondValue;
+                    break;
+                case "/":
+                    if (secondValue != 0)
+                        result = currentValue / secondValue;
+                    else
+                        MessageBox.Show("Деление на ноль невозможно!");
+                    break;
+            }
+            
+            displayTextBox.Text = result.ToString();
+            currentValue = result;
+        }
+        
+        private void ClearButton_Click(object sender, EventArgs e)
+        {
+            displayTextBox.Text = "0";
+            currentValue = 0;
+            currentOperation = "";
+            newOperation = true;
+        }
+    }
+}`,
+            
+            'cs-database': `// Простая база данных студентов на C#
+using System;
+using System.Collections.Generic;
+
+namespace StudentDatabase
+{
+    class Student
+    {
+        public string Name { get; set; }
+        public int Age { get; set; }
+        public string StudentId { get; set; }
+        public double GPA { get; set; }
+        
+        public Student(string name, int age, string studentId, double gpa)
+        {
+            Name = name;
+            Age = age;
+            StudentId = studentId;
+            GPA = gpa;
+        }
+        
+        public override string ToString()
+        {
+            return $"Студент: {Name}, Возраст: {Age}, ID: {StudentId}, GPA: {GPA:F2}";
+        }
+    }
+    
+    class StudentDatabase
+    {
+        private List<Student> students = new List<Student>();
+        
+        public void AddStudent(Student student)
+        {
+            students.Add(student);
+            Console.WriteLine("Студент успешно добавлен!");
+        }
+        
+        public void RemoveStudent(string studentId)
+        {
+            Student studentToRemove = students.Find(s => s.StudentId == studentId);
+            if (studentToRemove != null)
+            {
+                students.Remove(studentToRemove);
+                Console.WriteLine("Студент успешно удален!");
+            }
+            else
+            {
+                Console.WriteLine("Студент с таким ID не найден!");
+            }
+        }
+        
+        public void DisplayAllStudents()
+        {
+            Console.WriteLine("\\n=== Все студенты ===");
+            foreach (var student in students)
+            {
+                Console.WriteLine(student);
+            }
+            Console.WriteLine($"Всего студентов: {students.Count}");
+        }
+        
+        public void SearchStudent(string name)
+        {
+            var foundStudents = students.FindAll(s => s.Name.ToLower().Contains(name.ToLower()));
+            
+            if (foundStudents.Count > 0)
+            {
+                Console.WriteLine("\\n=== Найденные студенты ===");
+                foreach (var student in foundStudents)
+                {
+                    Console.WriteLine(student);
+                }
+            }
+            else
+            {
+                Console.WriteLine("Студенты с таким именем не найдены!");
+            }
+        }
+        
+        public void DisplayStatistics()
+        {
+            if (students.Count == 0)
+            {
+                Console.WriteLine("База данных пуста!");
+                return;
+            }
+            
+            double totalGPA = 0;
+            double maxGPA = double.MinValue;
+            double minGPA = double.MaxValue;
+            
+            foreach (var student in students)
+            {
+                totalGPA += student.GPA;
+                if (student.GPA > maxGPA) maxGPA = student.GPA;
+                if (student.GPA < minGPA) minGPA = student.GPA;
+            }
+            
+            Console.WriteLine("\\n=== Статистика ===");
+            Console.WriteLine($"Всего студентов: {students.Count}");
+            Console.WriteLine($"Средний GPA: {totalGPA / students.Count:F2}");
+            Console.WriteLine($"Максимальный GPA: {maxGPA:F2}");
+            Console.WriteLine($"Минимальный GPA: {minGPA:F2}");
+        }
+    }
+    
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            StudentDatabase database = new StudentDatabase();
+            bool running = true;
+            
+            while (running)
+            {
+                Console.WriteLine("\\n=== Система управления студентами ===");
+                Console.WriteLine("1. Добавить студента");
+                Console.WriteLine("2. Удалить студента");
+                Console.WriteLine("3. Показать всех студентов");
+                Console.WriteLine("4. Поиск студента по имени");
+                Console.WriteLine("5. Показать статистику");
+                Console.WriteLine("6. Выйти");
+                
+                Console.Write("Выберите действие: ");
+                string choice = Console.ReadLine();
+                
+                switch (choice)
+                {
+                    case "1":
+                        Console.Write("Введите имя: ");
+                        string name = Console.ReadLine();
+                        
+                        Console.Write("Введите возраст: ");
+                        int age = int.Parse(Console.ReadLine());
+                        
+                        Console.Write("Введите ID студента: ");
+                        string id = Console.ReadLine();
+                        
+                        Console.Write("Введите GPA: ");
+                        double gpa = double.Parse(Console.ReadLine());
+                        
+                        database.AddStudent(new Student(name, age, id, gpa));
+                        break;
+                        
+                    case "2":
+                        Console.Write("Введите ID студента для удаления: ");
+                        string deleteId = Console.ReadLine();
+                        database.RemoveStudent(deleteId);
+                        break;
+                        
+                    case "3":
+                        database.DisplayAllStudents();
+                        break;
+                        
+                    case "4":
+                        Console.Write("Введите имя для поиска: ");
+                        string searchName = Console.ReadLine();
+                        database.SearchStudent(searchName);
+                        break;
+                        
+                    case "5":
+                        database.DisplayStatistics();
+                        break;
+                        
+                    case "6":
+                        running = false;
+                        Console.WriteLine("До свидания!");
+                        break;
+                        
+                    default:
+                        Console.WriteLine("Неверный выбор!");
+                        break;
+                }
+            }
+        }
+    }
+}`
+        };
+
+        // Функционал сайта
+        document.addEventListener('DOMContentLoaded', function() {
+            // Инициализация темы
+            const themeToggle = document.getElementById('themeToggle');
+            const currentThemeSpan = document.getElementById('currentTheme');
+            const body = document.body;
+            
+            // Проверяем сохраненную тему или системные настройки
+            const savedTheme = localStorage.getItem('theme');
+            const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            
+            if (savedTheme === 'dark' || (!savedTheme && systemPrefersDark)) {
+                enableDarkTheme();
+            } else {
+                enableLightTheme();
+            }
+            
+            // Переключение темы
+            themeToggle.addEventListener('click', function() {
+                if (body.classList.contains('dark-theme')) {
+                    enableLightTheme();
+                } else {
+                    enableDarkTheme();
+                }
+            });
+            
+            function enableDarkTheme() {
+                body.classList.remove('light-theme');
+                body.classList.add('dark-theme');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+                currentThemeSpan.textContent = 'Тёмная';
+                localStorage.setItem('theme', 'dark');
+            }
+            
+            function enableLightTheme() {
+                body.classList.remove('dark-theme');
+                body.classList.add('light-theme');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+                currentThemeSpan.textContent = 'Светлая';
+                localStorage.setItem('theme', 'light');
+            }
+            
+            // Переключение между категориями
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const categories = document.querySelectorAll('.category');
+            
+            navButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const categoryId = this.getAttribute('data-category');
+                    
+                    // Анимация переключения
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 200);
+                    
+                    // Активируем выбранную кнопку
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Показываем выбранную категорию
+                    categories.forEach(cat => {
+                        cat.classList.remove('active');
+                        if (cat.id === categoryId) {
+                            setTimeout(() => {
+                                cat.classList.add('active');
+                            }, 50);
+                        }
+                    });
+                    
+                    // Если выбрана категория "Мои программы", загружаем пользовательские программы
+                    if (categoryId === 'my-programs') {
+                        loadUserPrograms();
+                    }
+                });
+            });
+            
+            // Модальное окно для просмотра кода
+            const modal = document.getElementById('codeModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const codeContent = document.getElementById('codeContent');
+            const viewCodeButtons = document.querySelectorAll('.view-code');
+            const closeModalBtn = document.getElementById('closeModal');
+            const copyCodeBtn = document.getElementById('copyCode');
+            const closeBtn = document.querySelector('.close-btn');
+            
+            viewCodeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const programId = this.getAttribute('data-program');
+                    const programName = this.closest('.program-card').querySelector('h3').textContent;
+                    
+                    modalTitle.textContent = programName;
+                    codeContent.textContent = programCodes[programId];
+                    modal.style.display = 'flex';
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+            
+            function closeModal() {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+            
+            closeModalBtn.addEventListener('click', closeModal);
+            closeBtn.addEventListener('click', closeModal);
+            
+            // Закрытие модального окна при клике вне его области
+            window.addEventListener('click', function(event) {
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+            
+            // Закрытие модального окна по Esc
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Escape' && modal.style.display === 'flex') {
+                    closeModal();
+                }
+            });
+            
+            // Копирование кода в буфер обмена
+            copyCodeBtn.addEventListener('click', function() {
+                const tempTextArea = document.createElement('textarea');
+                tempTextArea.value = codeContent.textContent;
+                document.body.appendChild(tempTextArea);
+                tempTextArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempTextArea);
+                
+                // Анимация успешного копирования
+                const originalText = copyCodeBtn.innerHTML;
+                copyCodeBtn.innerHTML = '<i class="fas fa-check"></i><span>Скопировано!</span>';
+                copyCodeBtn.style.backgroundColor = '#10b981';
+                copyCodeBtn.style.borderColor = '#10b981';
+                
+                setTimeout(() => {
+                    copyCodeBtn.innerHTML = originalText;
+                    copyCodeBtn.style.backgroundColor = '';
+                    copyCodeBtn.style.borderColor = '';
+                }, 2000);
+            });
+            
+            // Функция "скачивания" кода
+            const downloadButtons = document.querySelectorAll('.download-code');
+            
+            downloadButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const programId = this.getAttribute('data-program');
+                    const programName = this.closest('.program-card').querySelector('h3').textContent;
+                    const code = programCodes[programId];
+                    
+                    // Анимация кнопки
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 200);
+                    
+                    // Создаем виртуальную ссылку для скачивания
+                    const blob = new Blob([code], { type: 'text/plain' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    
+                    // Определяем расширение файла в зависимости от языка
+                    let extension = '.txt';
+                    if (programId.includes('python')) extension = '.py';
+                    else if (programId.includes('js')) extension = '.js';
+                    else if (programId.includes('java')) extension = '.java';
+                    else if (programId.includes('cpp')) extension = '.cpp';
+                    else if (programId.includes('cs')) extension = '.cs';
+                    
+                    a.href = url;
+                    a.download = `${programName}${extension}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    
+                    // Очищаем память
+                    setTimeout(function() {
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    }, 100);
+                });
+            });
+            
+            // Управление пользовательскими программами
+            const addProgramForm = document.getElementById('addProgramForm');
+            const clearFormBtn = document.getElementById('clearForm');
+            const userProgramsContainer = document.getElementById('userProgramsContainer');
+            const emptyState = document.getElementById('emptyState');
+            
+            // Загрузка пользовательских программ из localStorage
+            function loadUserPrograms() {
+                const userPrograms = JSON.parse(localStorage.getItem('userPrograms')) || [];
+                
+                if (userPrograms.length === 0) {
+                    emptyState.style.display = 'block';
+                    userProgramsContainer.innerHTML = '';
+                    userProgramsContainer.appendChild(emptyState);
+                    return;
+                }
+                
+                emptyState.style.display = 'none';
+                
+                // Очищаем контейнер
+                userProgramsContainer.innerHTML = '';
+                
+                // Создаем сетку для пользовательских программ
+                const programsGrid = document.createElement('div');
+                programsGrid.className = 'programs-grid';
+                
+                // Добавляем каждую программу как карточку
+                userPrograms.forEach((program, index) => {
+                    const cardIndex = index % 6; // Для анимации
+                    
+                    const programCard = document.createElement('div');
+                    programCard.className = 'program-card';
+                    programCard.style.setProperty('--card-index', cardIndex);
+                    programCard.dataset.id = program.id;
+                    
+                    const languageNames = {
+                        'python': 'Python',
+                        'javascript': 'JavaScript',
+                        'java': 'Java',
+                        'cpp': 'C++',
+                        'csharp': 'C#',
+                        'other': 'Другой'
+                    };
+                    
+                    programCard.innerHTML = `
+                        <div class="program-card-header">
+                            <h3>${program.name}</h3>
+                            <span class="language-badge user-badge">${languageNames[program.language] || program.language}</span>
+                        </div>
+                        <div class="program-card-body">
+                            <p>${program.description}</p>
+                        </div>
+                        <div class="program-card-footer">
+                            <div class="program-actions">
+                                <button class="btn btn-outline action-btn view-user-code" data-id="${program.id}">
+                                    <i class="fas fa-code"></i>
+                                    <span>Код</span>
+                                </button>
+                                <button class="btn btn-warning action-btn edit-program" data-id="${program.id}">
+                                    <i class="fas fa-edit"></i>
+                                    <span>Изменить</span>
+                                </button>
+                                <button class="btn btn-danger action-btn delete-program" data-id="${program.id}">
+                                    <i class="fas fa-trash"></i>
+                                    <span>Удалить</span>
+                                </button>
+                            </div>
+                            <button class="btn btn-primary download-user-code" data-id="${program.id}">
+                                <i class="fas fa-download"></i>
+                                <span>Скачать</span>
+                            </button>
+                        </div>
+                    `;
+                    
+                    programsGrid.appendChild(programCard);
+                });
+                
+                userProgramsContainer.appendChild(programsGrid);
+                
+                // Добавляем обработчики событий для новых кнопок
+                attachUserProgramEventListeners();
+            }
+            
+            // Прикрепление обработчиков событий к пользовательским программам
+            function attachUserProgramEventListeners() {
+                // Просмотр кода пользовательской программы
+                document.querySelectorAll('.view-user-code').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const programId = this.getAttribute('data-id');
+                        const userPrograms = JSON.parse(localStorage.getItem('userPrograms')) || [];
+                        const program = userPrograms.find(p => p.id === programId);
+                        
+                        if (program) {
+                            modalTitle.textContent = program.name;
+                            codeContent.textContent = program.code;
+                            modal.style.display = 'flex';
+                            document.body.style.overflow = 'hidden';
+                        }
+                    });
+                });
+                
+                // Скачивание пользовательской программы
+                document.querySelectorAll('.download-user-code').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const programId = this.getAttribute('data-id');
+                        const userPrograms = JSON.parse(localStorage.getItem('userPrograms')) || [];
+                        const program = userPrograms.find(p => p.id === programId);
+                        
+                        if (program) {
+                            // Анимация кнопки
+                            this.style.transform = 'scale(0.95)';
+                            setTimeout(() => {
+                                this.style.transform = '';
+                            }, 200);
+                            
+                            // Создаем виртуальную ссылку для скачивания
+                            const blob = new Blob([program.code], { type: 'text/plain' });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            
+                            // Определяем расширение файла в зависимости от языка
+                            let extension = '.txt';
+                            if (program.language === 'python') extension = '.py';
+                            else if (program.language === 'javascript') extension = '.js';
+                            else if (program.language === 'java') extension = '.java';
+                            else if (program.language === 'cpp') extension = '.cpp';
+                            else if (program.language === 'csharp') extension = '.cs';
+                            
+                            a.href = url;
+                            a.download = `${program.name}${extension}`;
+                            document.body.appendChild(a);
+                            a.click();
+                            
+                            // Очищаем память
+                            setTimeout(function() {
+                                document.body.removeChild(a);
+                                URL.revokeObjectURL(url);
+                            }, 100);
+                        }
+                    });
+                });
+                
+                // Редактирование пользовательской программы
+                document.querySelectorAll('.edit-program').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const programId = this.getAttribute('data-id');
+                        const userPrograms = JSON.parse(localStorage.getItem('userPrograms')) || [];
+                        const programIndex = userPrograms.findIndex(p => p.id === programId);
+                        
+                        if (programIndex !== -1) {
+                            const program = userPrograms[programIndex];
+                            
+                            // Заполняем форму данными программы
+                            document.getElementById('programName').value = program.name;
+                            document.getElementById('programLanguage').value = program.language;
+                            document.getElementById('programDescription').value = program.description;
+                            document.getElementById('programCode').value = program.code;
+                            
+                            // Изменяем кнопку отправки формы
+                            const submitBtn = addProgramForm.querySelector('button[type="submit"]');
+                            submitBtn.innerHTML = '<i class="fas fa-save"></i><span>Сохранить изменения</span>';
+                            submitBtn.dataset.editId = programId;
+                            
+                            // Прокручиваем к форме
+                            document.querySelector('.add-program-form').scrollIntoView({ behavior: 'smooth' });
+                        }
+                    });
+                });
+                
+                // Удаление пользовательской программы
+                document.querySelectorAll('.delete-program').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const programId = this.getAttribute('data-id');
+                        const userPrograms = JSON.parse(localStorage.getItem('userPrograms')) || [];
+                        const programIndex = userPrograms.findIndex(p => p.id === programId);
+                        
+                        if (programIndex !== -1 && confirm('Вы уверены, что хотите удалить эту программу?')) {
+                            userPrograms.splice(programIndex, 1);
+                            localStorage.setItem('userPrograms', JSON.stringify(userPrograms));
+                            loadUserPrograms();
+                        }
+                    });
+                });
+            }
+            
+            // Очистка формы
+            clearFormBtn.addEventListener('click', function() {
+                addProgramForm.reset();
+                const submitBtn = addProgramForm.querySelector('button[type="submit"]');
+                submitBtn.innerHTML = '<i class="fas fa-plus-circle"></i><span>Добавить программу</span>';
+                delete submitBtn.dataset.editId;
+            });
+            
+            // Добавление/редактирование программы
+            addProgramForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const programName = document.getElementById('programName').value.trim();
+                const programLanguage = document.getElementById('programLanguage').value;
+                const programDescription = document.getElementById('programDescription').value.trim();
+                const programCode = document.getElementById('programCode').value.trim();
+                const submitBtn = this.querySelector('button[type="submit"]');
+                
+                if (!programName || !programLanguage || !programDescription || !programCode) {
+                    alert('Пожалуйста, заполните все поля!');
+                    return;
+                }
+                
+                let userPrograms = JSON.parse(localStorage.getItem('userPrograms')) || [];
+                
+                // Проверяем, редактируем ли мы существующую программу
+                if (submitBtn.dataset.editId) {
+                    const programId = submitBtn.dataset.editId;
+                    const programIndex = userPrograms.findIndex(p => p.id === programId);
+                    
+                    if (programIndex !== -1) {
+                        userPrograms[programIndex] = {
+                            id: programId,
+                            name: programName,
+                            language: programLanguage,
+                            description: programDescription,
+                            code: programCode
+                        };
+                        
+                        alert('Программа успешно обновлена!');
+                    }
+                } else {
+                    // Добавляем новую программу
+                    const newProgram = {
+                        id: 'user-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9),
+                        name: programName,
+                        language: programLanguage,
+                        description: programDescription,
+                        code: programCode
+                    };
+                    
+                    userPrograms.push(newProgram);
+                    alert('Программа успешно добавлена!');
+                }
+                
+                // Сохраняем в localStorage
+                localStorage.setItem('userPrograms', JSON.stringify(userPrograms));
+                
+                // Очищаем форму
+                addProgramForm.reset();
+                submitBtn.innerHTML = '<i class="fas fa-plus-circle"></i><span>Добавить программу</span>';
+                delete submitBtn.dataset.editId;
+                
+                // Перезагружаем список пользовательских программ
+                loadUserPrograms();
+            });
+            
+            // Инициализация
+            loadUserPrograms();
+            
+            // Анимация при загрузке страницы
+            setTimeout(() => {
+                document.body.style.opacity = 1;
+            }, 100);
+        });
+    </script>
+</body>
+</html>
